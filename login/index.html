@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DEMS Login</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="../assets/css/login.css">
+</head>
+
+<body>
+
+<div class="login-card">
+    <div class="text-center">
+        <div class="logo-badge">
+            <i class="fas fa-chalkboard-user"></i>
+        </div>
+        <h4>DEMS</h4>
+    </div>
+
+   
+    <div class="alert-custom d-none" id="errorAlert">
+        <i class="fas fa-circle-exclamation"></i>
+        <span id="errorMessage"></span>
+        <button type="button" class="btn-close-custom" onclick="closeAlert()">
+            <i class="fas fa-times"></i>
+        </button>
+    </div>
+
+    <form id="loginForm">
+
+      
+        <div class="mb-4">
+            <label class="form-label">
+                <i class="fa-solid fa-user-tie"></i> Role
+            </label>
+
+            <select class="role-select-custom form-control" id="role">
+                <option value="" selected disabled>--Select your role--</option>
+                <option>Admin</option>
+                <option>HOD (Head of Department)</option>
+                <option>HOP (Head of Project)</option>
+                <option>Staff</option>
+            </select>
+
+            <div class="invalid-feedback">Please select a role</div>
+        </div>
+
+        <div class="mb-4">
+            <label class="form-label">
+                <i class="fa-regular fa-envelope"></i> Email address
+            </label>
+
+            <input type="email" class="form-control" id="email" placeholder="name@company.com">
+
+            <div class="invalid-feedback">Enter a valid email</div>
+        </div>
+
+     
+        <div class="mb-4">
+            <label class="form-label">
+                <i class="fas fa-lock"></i> Password
+            </label>
+
+            <input type="password" class="form-control" id="password" placeholder="••••••••">
+
+            <div class="invalid-feedback">Password is required</div>
+
+            <div class="text-end mt-1">
+                <small class="text-muted toggle-password" id="togglePassword">
+                    <i class="far fa-eye-slash"></i> Show
+                </small>
+            </div>
+        </div>
+
+        <button type="submit" class="btn btn-main w-100 mt-3">
+          Login
+        </button>
+
+    </form>
+</div>
+
+<script src="../assests/js/login.js"></script>
+</body>
+</html>

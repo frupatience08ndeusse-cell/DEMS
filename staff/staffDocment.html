@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Staff Documents</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="../assets/css/staffDashboard.css">
+    <link rel="stylesheet" href="../assets/css/staffDocement.css">
+    
+
+
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+</head>
+<body>
+    <button class="mobile-menu-toggle" id="mobileMenuToggle" aria-label="Toggle sidebar menu">
+    <i class="fas fa-bars"></i>
+    </button>
+
+
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <div class="container-fluid p-0">
+        <div class="row g-0">
+        
+            <nav class="col-auto sidebar" id="sidebar" role="navigation">
+                <div class="logo-area">
+                    <div class="logo-icon">
+                        <i class="bi bi-briefcase-fill"></i>
+                    </div>
+                    <div class="logo-text">
+                        <h4>DEMS</h4>
+                        <p>Staff Portal</p>
+                    </div>
+                </div>
+
+                <ul class="nav flex-column">
+                    <li class="nav-item">
+                        <a class="nav-link active" href="./staffDashboard.html">
+                            <i class="fas fa-home"></i> 
+                            Dashboard
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="./staffTask.html">
+                            <i class="fas fa-tasks"></i> 
+                            My Tasks
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="./staffAttendance.html">
+                            <i class="fas fa-clock"></i> 
+                            Attendance
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" href="#documents">
+                            <i class="fas fa-folder"></i> 
+                            Documents
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="./leaveRequest.html">
+                            <i class="fas fa-calendar-alt"></i> 
+                            Leave Requests
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#profile">
+                            <i class="fas fa-user"></i> 
+                            My Profile
+                        </a>
+                    </li>
+                </ul>
+
+                <div class="sidebar-footer">
+                    <a href="#logout" class="logout-link">
+                        <i class="fa-solid fa-arrow-right-from-bracket"></i> 
+                        Logout
+                    </a>
+                </div>
+            </nav>
+    <main class="col main-content" id="mainContent">
+        <header class="top-header">
+            <div class="header-greeting">
+                <h4><span id="headerGreeting">Good Morning</span>, John! </h4>
+                <p>Ready to make today productive?</p>
+            </div>
+            <div class="header-actions">
+                <button class="quick-action-btn" onclick="markAttendance()">
+                    <i class="fas fa-clock"></i> Mark Attendance
+                </button>
+                <button class="quick-action-btn primary" onclick="requestLeave()">
+                    <i class="fas fa-calendar-plus"></i> Request Leave
+                </button>
+            </div>
+        </header>
+        <div class="content-area">
+            <div class="row g-4">
+            <div class="col-lg-8">
+                <div class="section-title mt-5">
+                    <h5>Recent Documents</h5>
+                    <a href="#" onclick="uploadDocument(); return false;">
+                        <i class="fas fa-upload me-1"></i> Upload Document
+                    </a>
+                </div>
+                <div class="documents-grid">
+                    <div class="document-card">
+                        <div class="document-icon">
+                            <i class="fas fa-file-pdf"></i>
+                        </div>
+                        <div class="document-info">
+                            <h6>Q4 Sales Report.pdf</h6>
+                            <p class="document-meta">
+                                <i class="far fa-calendar me-1"></i> Dec 15, 2024 • 2.5 MB
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="document-card">
+                        <div class="document-icon">
+                            <i class="fas fa-file-powerpoint"></i>
+                        </div>
+                        <div class="document-info">
+                            <h6>Client Presentation.pptx</h6>
+                            <p class="document-meta">
+                                <i class="far fa-calendar me-1"></i> Dec 18, 2024 • 5.1 MB
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="document-card">
+                        <div class="document-icon">
+                            <i class="fas fa-file-word"></i>
+                        </div>
+                        <div class="document-info">
+                            <h6>Project Documentation.docx</h6>
+                            <p class="document-meta">
+                                <i class="far fa-calendar me-1"></i> Dec 20, 2024 • 1.8 MB
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="document-card">
+                        <div class="document-icon">
+                            <i class="fas fa-file-excel"></i>
+                        </div>
+                        <div class="document-info">
+                            <h6>Budget Analysis.xlsx</h6>
+                            <p class="document-meta">
+                                <i class="far fa-calendar me-1"></i> Dec 22, 2024 • 890 KB
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="document-card">
+                        <div class="document-icon">
+                            <i class="fas fa-file-alt"></i>
+                        </div>
+                        <div class="document-info">
+                            <h6>Meeting Notes.txt</h6>
+                            <p class="document-meta">
+                                <i class="far fa-calendar me-1"></i> Dec 23, 2024 • 45 KB
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="document-card">
+                        <div class="document-icon">
+                            <i class="fas fa-file-archive"></i>
+                        </div>
+                        <div class="document-info">
+                            <h6>Project Files.zip</h6>
+                            <p class="document-meta">
+                                <i class="far fa-calendar me-1"></i> Dec 24, 2024 • 12.3 MB
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+    </main>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+
+    <script src="../assets/js/staffDashboard.js"></script>
+</body>
+</html>

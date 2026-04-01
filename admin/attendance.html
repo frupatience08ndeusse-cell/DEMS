@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="DEMS Attendance Management">
+<title>Attendance - DEMS</title>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+<link rel="stylesheet" href="../assets/css/admin_dashboard.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<style>
+.attendance-calendar {
+    background: white;
+    border-radius: var(--radius-lg);
+    padding: 2rem;
+    box-shadow: var(--shadow-md);
+    border: 1px solid rgba(226,232,240,0.5);
+    margin-bottom: 2rem;
+}
+
+.calendar-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 2rem;
+    padding-bottom: 1rem;
+    border-bottom: 2px solid var(--bg);
+}
+
+.calendar-header h4 {
+    font-weight: 700;
+    color: var(--dark);
+    margin: 0;
+}
+
+.calendar-nav {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+}
+
+.calendar-nav button {
+    background: white;
+    border: 2px solid var(--bg-2);
+    color: var(--dark);
+    padding: 0.5rem 1rem;
+    border-radius: var(--radius-sm);
+    font-weight: 600;
+    transition: var(--transition);
+}
+
+.calendar-nav button:hover {
+    border-color: var(--primary);
+    color: var(--primary);
+}
+
+.calendar-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 0.5rem;
+}
+
+.calendar-day-header {
+    text-align: center;
+    font-weight: 700;
+    color: var(--gray);
+    padding: 1rem 0;
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.calendar-day {
+    aspect-ratio: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: var(--bg);
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    transition: var(--transition);
+    position: relative;
+    padding: 0.5rem;
+}
+
+.calendar-day:hover {
+    background: var(--primary-light);
+    transform: scale(1.05);
+}
+
+.calendar-day.today {
+    background: var(--primary);
+    color: white;
+    font-weight: 700;
+}
+
+.calendar-day.inactive {
+    opacity: 0.3;
+    cursor: default;
+}
+
+.calendar-day-number {
+    font-weight: 600;
+    margin-bottom: 0.25rem;
+}
+
+.calendar-day-stats {
+    font-size: 0.7rem;
+    color: var(--success);
+    font-weight: 600;
+}
+
+.attendance-list {
+    background: white;
+    border-radius: var(--radius-lg);
+    padding: 2rem;
+    box-shadow: var(--shadow-md);
+    border: 1px solid rgba(226,232,240,0.5);
+}
+
+.attendance-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1.25rem;
+    background: var(--bg);
+    border-radius: var(--radius-sm);
+    margin-bottom: 0.75rem;
+    transition: var(--transition);
+}
+
+.attendance-item:hover {
+    background: var(--primary-light);
+    transform: translateX(4px);
+}
+
+.attendance-employee {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    flex: 1;
+}
+
+.attendance-avatar {
+    width: 50px;
+    height: 50px;
+    background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+    border-radius: var(--radius-sm);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-weight: 700;
+    font-size: 1.1rem;
+}
+
+.attendance-info h6 {
+    margin: 0 0 0.25rem 0;
+    font-weight: 700;
+    color: var(--dark);
+}
+
+.attendance-info small {
+    color: var(--gray);
+    font-weight: 500;
+}
+
+.attendance-times {
+    display: flex;
+    gap: 2rem;
+    align-items: center;
+}
+
+.attendance-time-item {
+    text-align: center;
+}
+
+.attendance-time-label {
+    font-size: 0.7rem;
+    color: var(--gray);
+    font-weight: 600;
+    text-transform: uppercase;
+    display: block;
+    margin-bottom: 0.25rem;
+}
+
+.attendance-time-value {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--dark);
+    font-family: 'JetBrains Mono', monospace;
+}
+
+.time-badge {
+    padding: 0.5rem 1rem;
+    border-radius: 50px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+.time-badge.present {
+    background: rgba(16,185,129,0.1);
+    color: #059669;
+}
+
+.time-badge.absent {
+    background: rgba(239,68,68,0.1);
+    color: #dc2626;
+}
+
+.time-badge.late {
+    background: rgba(245,158,11,0.1);
+    color: #d97706;
+}
+
+.attendance-stats-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+    margin-bottom: 2rem;
+}
+
+.attendance-stat-card {
+    background: white;
+    border-radius: var(--radius-md);
+    padding: 1.5rem;
+    box-shadow: var(--shadow-sm);
+    border: 1px solid rgba(226,232,240,0.5);
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    transition: var(--transition);
+}
+
+.attendance-stat-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-md);
+}
+
+.attendance-stat-icon {
+    width: 50px;
+    height: 50px;
+    border-radius: var(--radius-sm);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    flex-shrink: 0;
+}
+
+.attendance-stat-content h4 {
+    font-size: 1.75rem;
+    font-weight: 800;
+    margin: 0;
+    color: var(--dark);
+}
+
+.attendance-stat-content p {
+    margin: 0;
+    font-size: 0.75rem;
+    color: var(--gray);
+    font-weight: 600;
+    text-transform: uppercase;
+}
+
+.filter-section-attendance {
+    background: white;
+    border-radius: var(--radius-md);
+    padding: 1.25rem;
+    margin-bottom: 2rem;
+    box-shadow: var(--shadow-sm);
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+    align-items: center;
+}
+
+.filter-section-attendance select,
+.filter-section-attendance input {
+    border: 2px solid var(--bg-2);
+    border-radius: var(--radius-sm);
+    padding: 0.6rem 1rem;
+    font-weight: 500;
+    transition: var(--transition);
+}
+
+.filter-section-attendance select:focus,
+.filter-section-attendance input:focus {
+    border-color: var(--primary);
+    outline: none;
+}
+
+.chart-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+}
+
+.chart-card {
+    background: white;
+    border-radius: var(--radius-lg);
+    padding: 2rem;
+    box-shadow: var(--shadow-md);
+    border: 1px solid rgba(226,232,240,0.5);
+}
+</style>
+</head>
+
+<body>
+
+<button class="mobile-menu-toggle" id="mobileMenuToggle">
+    <i class="fas fa-bars"></i>
+</button>
+
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+<div class="container-fluid p-0">
+    <div class="row g-0">
+        <!-- SIDEBAR -->
+        <nav class="col-auto sidebar" id="sidebar">
+            <div class="logo-area">
+                <div class="logo-icon">
+                    <i class="bi bi-mortarboard-fill"></i>
+                </div>
+                <div class="logo-text">
+                    <h4>DEMS</h4>
+                    <p>Admin Dashboard</p>
+                </div>
+            </div>
+
+            <ul class="nav flex-column">
+                <li class="nav-item">
+                    <a class="nav-link" href="admin_dashboard.html">
+                        <i class="fas fa-tachometer-alt"></i> Dashboard
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="employees.html">
+                        <i class="fas fa-users"></i> Employees
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="departments.html">
+                        <i class="fa-solid fa-building"></i> Departments
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="tasks.html">
+                        <i class="fa-solid fa-list-check"></i> Tasks
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link active" href="attendance.html">
+                        <i class="fas fa-clock"></i> Attendance
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="reports.html">
+                        <i class="fas fa-chart-line"></i> Reports
+                    </a>
+                </li>
+            </ul>
+
+            <div class="sidebar-footer">
+                <a href="#logout" class="logout-link">
+                    <i class="fa-solid fa-arrow-right-from-bracket"></i> Logout
+                </a>
+            </div>
+        </nav>
+
+        <!-- MAIN CONTENT -->
+        <main class="col main-content" id="mainContent">
+            <header class="top-header">
+                <div class="search-box">
+                    <i class="bi bi-search"></i>
+                    <input type="text" placeholder="Search attendance records...">
+                </div>
+                <div class="user-menu">
+                    <div class="notification-icon">
+                        <i class="bi bi-bell fs-5"></i>
+                    </div>
+                    <div class="vr"></div>
+                    <div class="text-end">
+                        <p class="mb-0 fw-bold small">ADMIN</p>
+                        <small class="text-muted">System Administrator</small>
+                    </div>
+                    <div class="user-avatar">AD</div>
+                </div>
+            </header>
+
+            <div class="content-area">
+                <!-- Page Header -->
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <div>
+                        <h3 class="fw-bold mb-2" style="font-size: 2rem; color: var(--dark);">Attendance Management</h3>
+                        <p class="text-muted mb-0">Track and monitor employee attendance</p>
+                    </div>
+                    <button class="btn btn-add" onclick="exportAttendance()">
+                        <i class="bi bi-download me-2"></i> Export Report
+                    </button>
+                </div>
+
+                <!-- Attendance Statistics -->
+                <div class="attendance-stats-row">
+                    <div class="attendance-stat-card">
+                        <div class="attendance-stat-icon" style="background: rgba(16,185,129,0.1); color: #10b981;">
+                            <i class="fas fa-user-check"></i>
+                        </div>
+                        <div class="attendance-stat-content">
+                            <h4>38</h4>
+                            <p>Present Today</p>
+                        </div>
+                    </div>
+                    <div class="attendance-stat-card">
+                        <div class="attendance-stat-icon" style="background: rgba(239,68,68,0.1); color: #ef4444;">
+                            <i class="fas fa-user-times"></i>
+                        </div>
+                        <div class="attendance-stat-content">
+                            <h4>2</h4>
+                            <p>Absent Today</p>
+                        </div>
+                    </div>
+                    <div class="attendance-stat-card">
+                        <div class="attendance-stat-icon" style="background: rgba(245,158,11,0.1); color: #f59e0b;">
+                            <i class="fas fa-clock"></i>
+                        </div>
+                        <div class="attendance-stat-content">
+                            <h4>5</h4>
+                            <p>Late Arrivals</p>
+                        </div>
+                    </div>
+                    <div class="attendance-stat-card">
+                        <div class="attendance-stat-icon" style="background: rgba(59,130,246,0.1); color: #3b82f6;">
+                            <i class="fas fa-percentage"></i>
+                        </div>
+                        <div class="attendance-stat-content">
+                            <h4>95%</h4>
+                            <p>Attendance Rate</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Filter Section -->
+                <div class="filter-section-attendance">
+                    <input type="date" value="2026-04-01">
+                    <select>
+                        <option>All Departments</option>
+                        <option>Information Technology</option>
+                        <option>Marketing</option>
+                        <option>HR</option>
+                        <option>Finance</option>
+                    </select>
+                    <select>
+                        <option>All Status</option>
+                        <option>Present</option>
+                        <option>Absent</option>
+                        <option>Late</option>
+                    </select>
+                    <button class="btn-filter">
+                        <i class="bi bi-search me-2"></i>Filter
+                    </button>
+                </div>
+
+                <!-- Charts Row -->
+                <div class="chart-row">
+                    <div class="chart-card">
+                        <div class="card-header-custom">
+                            <h6><i class="fas fa-chart-line me-2"></i> Weekly Attendance Trend</h6>
+                            <i class="fas fa-calendar-week"></i>
+                        </div>
+                        <canvas id="weeklyAttendanceChart" height="250"></canvas>
+                    </div>
+                    <div class="chart-card">
+                        <div class="card-header-custom">
+                            <h6><i class="fas fa-chart-pie me-2"></i> Today's Status</h6>
+                            <i class="fas fa-users"></i>
+                        </div>
+                        <canvas id="todayStatusChart" height="250"></canvas>
+                    </div>
+                </div>
+
+                <!-- Today's Attendance List -->
+                <div class="attendance-list">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5 class="fw-bold mb-0" style="color: var(--dark);">
+                            <i class="bi bi-calendar-check me-2"></i>Today's Attendance
+                        </h5>
+                        <span class="text-muted">Wednesday, April 01, 2026</span>
+                    </div>
+
+                    <div class="attendance-item">
+                        <div class="attendance-employee">
+                            <div class="attendance-avatar">JD</div>
+                            <div class="attendance-info">
+                                <h6>John Doe</h6>
+                                <small>Information Technology</small>
+                            </div>
+                        </div>
+                        <div class="attendance-times">
+                            <div class="attendance-time-item">
+                                <span class="attendance-time-label">Check In</span>
+                                <span class="attendance-time-value">08:45 AM</span>
+                            </div>
+                            <div class="attendance-time-item">
+                                <span class="attendance-time-label">Check Out</span>
+                                <span class="attendance-time-value">05:30 PM</span>
+                            </div>
+                            <span class="time-badge present">
+                                <i class="bi bi-check-circle me-1"></i>Present
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="attendance-item">
+                        <div class="attendance-employee">
+                            <div class="attendance-avatar">SS</div>
+                            <div class="attendance-info">
+                                <h6>Sarah Smith</h6>
+                                <small>Marketing</small>
+                            </div>
+                        </div>
+                        <div class="attendance-times">
+                            <div class="attendance-time-item">
+                                <span class="attendance-time-label">Check In</span>
+                                <span class="attendance-time-value">09:15 AM</span>
+                            </div>
+                            <div class="attendance-time-item">
+                                <span class="attendance-time-label">Check Out</span>
+                                <span class="attendance-time-value">--:-- --</span>
+                            </div>
+                            <span class="time-badge late">
+                                <i class="bi bi-exclamation-circle me-1"></i>Late
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="attendance-item">
+                        <div class="attendance-employee">
+                            <div class="attendance-avatar">MC</div>
+                            <div class="attendance-info">
+                                <h6>Michael Chen</h6>
+                                <small>Product Development</small>
+                            </div>
+                        </div>
+                        <div class="attendance-times">
+                            <div class="attendance-time-item">
+                                <span class="attendance-time-label">Check In</span>
+                                <span class="attendance-time-value">08:30 AM</span>
+                            </div>
+                            <div class="attendance-time-item">
+                                <span class="attendance-time-label">Check Out</span>
+                                <span class="attendance-time-value">05:45 PM</span>
+                            </div>
+                            <span class="time-badge present">
+                                <i class="bi bi-check-circle me-1"></i>Present
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="attendance-item">
+                        <div class="attendance-employee">
+                            <div class="attendance-avatar">EJ</div>
+                            <div class="attendance-info">
+                                <h6>Emma Johnson</h6>
+                                <small>Human Resources</small>
+                            </div>
+                        </div>
+                        <div class="attendance-times">
+                            <div class="attendance-time-item">
+                                <span class="attendance-time-label">Check In</span>
+                                <span class="attendance-time-value">--:-- --</span>
+                            </div>
+                            <div class="attendance-time-item">
+                                <span class="attendance-time-label">Check Out</span>
+                                <span class="attendance-time-value">--:-- --</span>
+                            </div>
+                            <span class="time-badge absent">
+                                <i class="bi bi-x-circle me-1"></i>Absent
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="../assets/js/dashboardAdmin.js"></script>
+
+<script>
+// Initialize Charts
+document.addEventListener('DOMContentLoaded', function() {
+    // Weekly Attendance Trend
+    const weeklyChart = new Chart(document.getElementById('weeklyAttendanceChart'), {
+        type: 'line',
+        data: {
+            labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+            datasets: [{
+                label: 'Present',
+                data: [38, 37, 38, 36, 39, 28, 15],
+                borderColor: '#10b981',
+                backgroundColor: 'rgba(16,185,129,0.1)',
+                fill: true,
+                tension: 0.4
+            }, {
+                label: 'Absent',
+                data: [2, 3, 2, 4, 1, 12, 25],
+                borderColor: '#ef4444',
+                backgroundColor: 'rgba(239,68,68,0.1)',
+                fill: true,
+                tension: 0.4
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: true,
+            plugins: {
+                legend: {
+                    position: 'top',
+                    labels: {
+                        font: { family: "'Sora', sans-serif", weight: 600 }
+                    }
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: { font: { family: "'Sora', sans-serif", weight: 600 } }
+                },
+                x: {
+                    ticks: { font: { family: "'Sora', sans-serif", weight: 600 } }
+                }
+            }
+        }
+    });
+
+    // Today's Status Chart
+    const statusChart = new Chart(document.getElementById('todayStatusChart'), {
+        type: 'doughnut',
+        data: {
+            labels: ['Present', 'Absent', 'Late'],
+            datasets: [{
+                data: [33, 2, 5],
+                backgroundColor: ['#10b981', '#ef4444', '#f59e0b'],
+                borderWidth: 0,
+                hoverOffset: 15
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: true,
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                    labels: {
+                        padding: 15,
+                        usePointStyle: true,
+                        font: { family: "'Sora', sans-serif", weight: 600 }
+                    }
+                }
+            },
+            cutout: '65%'
+        }
+    });
+});
+
+function exportAttendance() {
+    Swal.fire({
+        title: 'Export Attendance Report',
+        text: 'Generating Excel report...',
+        icon: 'info',
+        timer: 2000,
+        showConfirmButton: false
+    }).then(() => {
+        Swal.fire({
+            title: 'Success!',
+            text: 'Attendance report exported successfully',
+            icon: 'success',
+            confirmButtonColor: '#10b981'
+        });
+    });
+}
+</script>
+
+</body>
+</html>

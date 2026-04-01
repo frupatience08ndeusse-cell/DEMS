@@ -1,0 +1,899 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="DEMS Task Management">
+<title>Tasks - DEMS</title>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+<link rel="stylesheet" href="../assets/css/admin_dashboard.css">
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<style>
+.task-view-toggle {
+    display: flex;
+    gap: 0.5rem;
+    background: white;
+    padding: 0.5rem;
+    border-radius: var(--radius-sm);
+    box-shadow: var(--shadow-sm);
+}
+
+.task-view-btn {
+    padding: 0.5rem 1.25rem;
+    border: none;
+    background: transparent;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    transition: var(--transition);
+    color: var(--gray);
+    font-weight: 600;
+    font-size: 0.9rem;
+}
+
+.task-view-btn.active {
+    background: var(--primary);
+    color: white;
+}
+
+.task-view-btn:hover:not(.active) {
+    background: var(--bg);
+}
+
+/* Kanban Board Styles */
+.kanban-board {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 1.5rem;
+    padding: 1rem 0;
+}
+
+.kanban-column {
+    background: var(--bg);
+    border-radius: var(--radius-lg);
+    padding: 1.5rem;
+    min-height: 500px;
+}
+
+.kanban-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.25rem;
+    padding-bottom: 1rem;
+    border-bottom: 3px solid;
+}
+
+.kanban-header.todo {
+    border-bottom-color: #94a3b8;
+}
+
+.kanban-header.in-progress {
+    border-bottom-color: #f59e0b;
+}
+
+.kanban-header.review {
+    border-bottom-color: #8b5cf6;
+}
+
+.kanban-header.completed {
+    border-bottom-color: #10b981;
+}
+
+.kanban-title {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.kanban-title h5 {
+    margin: 0;
+    font-weight: 700;
+    font-size: 1.1rem;
+    color: var(--dark);
+}
+
+.kanban-count {
+    background: white;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 0.85rem;
+    color: var(--dark);
+    box-shadow: var(--shadow-sm);
+}
+
+.task-card {
+    background: white;
+    border-radius: var(--radius-md);
+    padding: 1.25rem;
+    margin-bottom: 1rem;
+    box-shadow: var(--shadow-sm);
+    border: 1px solid rgba(226,232,240,0.5);
+    transition: var(--transition);
+    cursor: pointer;
+}
+
+.task-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-md);
+    border-color: var(--primary);
+}
+
+.task-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: start;
+    margin-bottom: 0.75rem;
+}
+
+.task-priority {
+    padding: 4px 12px;
+    border-radius: 50px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.priority-high {
+    background: rgba(239,68,68,0.1);
+    color: #dc2626;
+}
+
+.priority-medium {
+    background: rgba(245,158,11,0.1);
+    color: #d97706;
+}
+
+.priority-low {
+    background: rgba(59,130,246,0.1);
+    color: #2563eb;
+}
+
+.task-title {
+    font-weight: 700;
+    font-size: 1rem;
+    color: var(--dark);
+    margin-bottom: 0.5rem;
+    line-height: 1.4;
+}
+
+.task-description {
+    font-size: 0.85rem;
+    color: var(--gray);
+    margin-bottom: 1rem;
+    line-height: 1.5;
+}
+
+.task-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+}
+
+.task-assignee {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.task-avatar {
+    width: 32px;
+    height: 32px;
+    background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-weight: 700;
+    font-size: 0.75rem;
+}
+
+.task-assignee-name {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--dark-2);
+}
+
+.task-due {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.8rem;
+    color: var(--gray);
+    font-weight: 500;
+}
+
+.task-due.overdue {
+    color: #dc2626;
+    font-weight: 700;
+}
+
+.task-tags {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    margin-top: 0.75rem;
+}
+
+.task-tag {
+    padding: 4px 10px;
+    background: var(--bg);
+    border-radius: 50px;
+    font-size: 0.7rem;
+    font-weight: 600;
+    color: var(--dark-2);
+}
+
+/* List View Styles */
+.task-list-view {
+    display: none;
+}
+
+.task-list-item {
+    background: white;
+    border-radius: var(--radius-md);
+    padding: 1.5rem;
+    margin-bottom: 1rem;
+    box-shadow: var(--shadow-sm);
+    border: 1px solid rgba(226,232,240,0.5);
+    transition: var(--transition);
+}
+
+.task-list-item:hover {
+    box-shadow: var(--shadow-md);
+    transform: translateX(4px);
+}
+
+.task-list-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: start;
+    margin-bottom: 1rem;
+}
+
+.task-list-info {
+    flex: 1;
+}
+
+.task-list-title {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--dark);
+    margin-bottom: 0.5rem;
+}
+
+.task-list-meta {
+    display: flex;
+    gap: 2rem;
+    flex-wrap: wrap;
+    margin-top: 1rem;
+}
+
+.task-list-meta-item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.85rem;
+    color: var(--gray);
+}
+
+.task-list-meta-item i {
+    color: var(--primary);
+}
+
+.task-list-actions {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.task-stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+    margin-bottom: 2rem;
+}
+
+.task-stat-card {
+    background: white;
+    border-radius: var(--radius-md);
+    padding: 1.5rem;
+    box-shadow: var(--shadow-sm);
+    border: 1px solid rgba(226,232,240,0.5);
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    transition: var(--transition);
+}
+
+.task-stat-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-md);
+}
+
+.task-stat-icon {
+    width: 50px;
+    height: 50px;
+    border-radius: var(--radius-sm);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    flex-shrink: 0;
+}
+
+.task-stat-content h4 {
+    font-size: 1.75rem;
+    font-weight: 800;
+    margin: 0;
+    color: var(--dark);
+}
+
+.task-stat-content p {
+    margin: 0;
+    font-size: 0.75rem;
+    color: var(--gray);
+    font-weight: 600;
+    text-transform: uppercase;
+}
+
+.filter-bar {
+    background: white;
+    border-radius: var(--radius-md);
+    padding: 1.25rem;
+    margin-bottom: 2rem;
+    box-shadow: var(--shadow-sm);
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+    align-items: center;
+}
+
+.filter-bar select {
+    border: 2px solid var(--bg-2);
+    border-radius: var(--radius-sm);
+    padding: 0.6rem 1rem;
+    font-weight: 500;
+    transition: var(--transition);
+}
+
+.filter-bar select:focus {
+    border-color: var(--primary);
+    outline: none;
+}
+</style>
+</head>
+
+<body>
+
+<button class="mobile-menu-toggle" id="mobileMenuToggle">
+    <i class="fas fa-bars"></i>
+</button>
+
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+<div class="container-fluid p-0">
+    <div class="row g-0">
+        <!-- SIDEBAR -->
+        <nav class="col-auto sidebar" id="sidebar">
+            <div class="logo-area">
+                <div class="logo-icon">
+                    <i class="bi bi-mortarboard-fill"></i>
+                </div>
+                <div class="logo-text">
+                    <h4>DEMS</h4>
+                    <p>Admin Dashboard</p>
+                </div>
+            </div>
+
+            <ul class="nav flex-column">
+                <li class="nav-item">
+                    <a class="nav-link" href="admin_dashboard.html">
+                        <i class="fas fa-tachometer-alt"></i> Dashboard
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="employees.html">
+                        <i class="fas fa-users"></i> Employees
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="departments.html">
+                        <i class="fa-solid fa-building"></i> Departments
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link active" href="tasks.html">
+                        <i class="fa-solid fa-list-check"></i> Tasks
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="attendance.html">
+                        <i class="fas fa-clock"></i> Attendance
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="reports.html">
+                        <i class="fas fa-chart-line"></i> Reports
+                    </a>
+                </li>
+            </ul>
+
+            <div class="sidebar-footer">
+                <a href="#logout" class="logout-link">
+                    <i class="fa-solid fa-arrow-right-from-bracket"></i> Logout
+                </a>
+            </div>
+        </nav>
+
+        <!-- MAIN CONTENT -->
+        <main class="col main-content" id="mainContent">
+            <header class="top-header">
+                <div class="search-box">
+                    <i class="bi bi-search"></i>
+                    <input type="text" placeholder="Search tasks...">
+                </div>
+                <div class="user-menu">
+                    <div class="notification-icon">
+                        <i class="bi bi-bell fs-5"></i>
+                    </div>
+                    <div class="vr"></div>
+                    <div class="text-end">
+                        <p class="mb-0 fw-bold small">ADMIN</p>
+                        <small class="text-muted">System Administrator</small>
+                    </div>
+                    <div class="user-avatar">AD</div>
+                </div>
+            </header>
+
+            <div class="content-area">
+                <!-- Page Header -->
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <div>
+                        <h3 class="fw-bold mb-2" style="font-size: 2rem; color: var(--dark);">Task Management</h3>
+                        <p class="text-muted mb-0">Track and manage all organizational tasks</p>
+                    </div>
+                    <div class="d-flex gap-2 align-items-center">
+                        <div class="task-view-toggle">
+                            <button class="task-view-btn active" id="kanbanViewBtn">
+                                <i class="bi bi-kanban me-1"></i> Kanban
+                            </button>
+                            <button class="task-view-btn" id="listTaskViewBtn">
+                                <i class="bi bi-list-task me-1"></i> List
+                            </button>
+                        </div>
+                        <button class="btn btn-add" data-bs-toggle="modal" data-bs-target="#addTaskModal">
+                            <i class="bi bi-plus-lg me-2"></i> Add Task
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Task Statistics -->
+                <div class="task-stats-grid">
+                    <div class="task-stat-card">
+                        <div class="task-stat-icon" style="background: rgba(94,103,184,0.1); color: #5E67B8;">
+                            <i class="fas fa-tasks"></i>
+                        </div>
+                        <div class="task-stat-content">
+                            <h4>42</h4>
+                            <p>Total Tasks</p>
+                        </div>
+                    </div>
+                    <div class="task-stat-card">
+                        <div class="task-stat-icon" style="background: rgba(245,158,11,0.1); color: #f59e0b;">
+                            <i class="fas fa-spinner"></i>
+                        </div>
+                        <div class="task-stat-content">
+                            <h4>18</h4>
+                            <p>In Progress</p>
+                        </div>
+                    </div>
+                    <div class="task-stat-card">
+                        <div class="task-stat-icon" style="background: rgba(139,92,246,0.1); color: #8b5cf6;">
+                            <i class="fas fa-eye"></i>
+                        </div>
+                        <div class="task-stat-content">
+                            <h4>8</h4>
+                            <p>In Review</p>
+                        </div>
+                    </div>
+                    <div class="task-stat-card">
+                        <div class="task-stat-icon" style="background: rgba(16,185,129,0.1); color: #10b981;">
+                            <i class="fas fa-check-circle"></i>
+                        </div>
+                        <div class="task-stat-content">
+                            <h4>10</h4>
+                            <p>Completed</p>
+                        </div>
+                    </div>
+                    <div class="task-stat-card">
+                        <div class="task-stat-icon" style="background: rgba(239,68,68,0.1); color: #ef4444;">
+                            <i class="fas fa-exclamation-triangle"></i>
+                        </div>
+                        <div class="task-stat-content">
+                            <h4>6</h4>
+                            <p>Overdue</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Filter Bar -->
+                <div class="filter-bar">
+                    <select>
+                        <option>All Priorities</option>
+                        <option>High Priority</option>
+                        <option>Medium Priority</option>
+                        <option>Low Priority</option>
+                    </select>
+                    <select>
+                        <option>All Departments</option>
+                        <option>Information Technology</option>
+                        <option>Marketing</option>
+                        <option>HR</option>
+                        <option>Finance</option>
+                    </select>
+                    <select>
+                        <option>All Assignees</option>
+                        <option>John Doe</option>
+                        <option>Sarah Smith</option>
+                        <option>Michael Chen</option>
+                    </select>
+                </div>
+
+                <!-- Kanban Board View -->
+                <div class="kanban-board" id="kanbanBoard">
+                    <!-- To Do Column -->
+                    <div class="kanban-column">
+                        <div class="kanban-header todo">
+                            <div class="kanban-title">
+                                <i class="bi bi-circle" style="color: #94a3b8;"></i>
+                                <h5>To Do</h5>
+                            </div>
+                            <div class="kanban-count">6</div>
+                        </div>
+
+                        <div class="task-card">
+                            <div class="task-header">
+                                <span class="task-priority priority-high">High</span>
+                                <i class="bi bi-three-dots-vertical" style="color: var(--gray); cursor: pointer;"></i>
+                            </div>
+                            <h6 class="task-title">Implement User Authentication</h6>
+                            <p class="task-description">Set up secure authentication system with JWT tokens</p>
+                            <div class="task-meta">
+                                <div class="task-assignee">
+                                    <div class="task-avatar">JD</div>
+                                    <span class="task-assignee-name">John Doe</span>
+                                </div>
+                                <div class="task-due">
+                                    <i class="bi bi-calendar3"></i>
+                                    <span>Apr 5, 2026</span>
+                                </div>
+                            </div>
+                            <div class="task-tags">
+                                <span class="task-tag">Backend</span>
+                                <span class="task-tag">Security</span>
+                            </div>
+                        </div>
+
+                        <div class="task-card">
+                            <div class="task-header">
+                                <span class="task-priority priority-medium">Medium</span>
+                                <i class="bi bi-three-dots-vertical" style="color: var(--gray); cursor: pointer;"></i>
+                            </div>
+                            <h6 class="task-title">Design Landing Page</h6>
+                            <p class="task-description">Create mockups for new homepage redesign</p>
+                            <div class="task-meta">
+                                <div class="task-assignee">
+                                    <div class="task-avatar">SS</div>
+                                    <span class="task-assignee-name">Sarah Smith</span>
+                                </div>
+                                <div class="task-due">
+                                    <i class="bi bi-calendar3"></i>
+                                    <span>Apr 8, 2026</span>
+                                </div>
+                            </div>
+                            <div class="task-tags">
+                                <span class="task-tag">Design</span>
+                                <span class="task-tag">UI/UX</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- In Progress Column -->
+                    <div class="kanban-column">
+                        <div class="kanban-header in-progress">
+                            <div class="kanban-title">
+                                <i class="bi bi-arrow-repeat" style="color: #f59e0b;"></i>
+                                <h5>In Progress</h5>
+                            </div>
+                            <div class="kanban-count">4</div>
+                        </div>
+
+                        <div class="task-card">
+                            <div class="task-header">
+                                <span class="task-priority priority-high">High</span>
+                                <i class="bi bi-three-dots-vertical" style="color: var(--gray); cursor: pointer;"></i>
+                            </div>
+                            <h6 class="task-title">Database Optimization</h6>
+                            <p class="task-description">Optimize queries for better performance</p>
+                            <div class="task-meta">
+                                <div class="task-assignee">
+                                    <div class="task-avatar">MC</div>
+                                    <span class="task-assignee-name">Michael Chen</span>
+                                </div>
+                                <div class="task-due overdue">
+                                    <i class="bi bi-calendar-x"></i>
+                                    <span>Mar 30, 2026</span>
+                                </div>
+                            </div>
+                            <div class="task-tags">
+                                <span class="task-tag">Database</span>
+                                <span class="task-tag">Performance</span>
+                            </div>
+                        </div>
+
+                        <div class="task-card">
+                            <div class="task-header">
+                                <span class="task-priority priority-medium">Medium</span>
+                                <i class="bi bi-three-dots-vertical" style="color: var(--gray); cursor: pointer;"></i>
+                            </div>
+                            <h6 class="task-title">Social Media Campaign</h6>
+                            <p class="task-description">Launch Q2 marketing campaign across platforms</p>
+                            <div class="task-meta">
+                                <div class="task-assignee">
+                                    <div class="task-avatar">SS</div>
+                                    <span class="task-assignee-name">Sarah Smith</span>
+                                </div>
+                                <div class="task-due">
+                                    <i class="bi bi-calendar3"></i>
+                                    <span>Apr 10, 2026</span>
+                                </div>
+                            </div>
+                            <div class="task-tags">
+                                <span class="task-tag">Marketing</span>
+                                <span class="task-tag">Social</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- In Review Column -->
+                    <div class="kanban-column">
+                        <div class="kanban-header review">
+                            <div class="kanban-title">
+                                <i class="bi bi-eye" style="color: #8b5cf6;"></i>
+                                <h5>In Review</h5>
+                            </div>
+                            <div class="kanban-count">2</div>
+                        </div>
+
+                        <div class="task-card">
+                            <div class="task-header">
+                                <span class="task-priority priority-high">High</span>
+                                <i class="bi bi-three-dots-vertical" style="color: var(--gray); cursor: pointer;"></i>
+                            </div>
+                            <h6 class="task-title">Security Audit</h6>
+                            <p class="task-description">Complete security assessment and documentation</p>
+                            <div class="task-meta">
+                                <div class="task-assignee">
+                                    <div class="task-avatar">JD</div>
+                                    <span class="task-assignee-name">John Doe</span>
+                                </div>
+                                <div class="task-due">
+                                    <i class="bi bi-calendar3"></i>
+                                    <span>Apr 3, 2026</span>
+                                </div>
+                            </div>
+                            <div class="task-tags">
+                                <span class="task-tag">Security</span>
+                                <span class="task-tag">Audit</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Completed Column -->
+                    <div class="kanban-column">
+                        <div class="kanban-header completed">
+                            <div class="kanban-title">
+                                <i class="bi bi-check-circle-fill" style="color: #10b981;"></i>
+                                <h5>Completed</h5>
+                            </div>
+                            <div class="kanban-count">3</div>
+                        </div>
+
+                        <div class="task-card">
+                            <div class="task-header">
+                                <span class="task-priority priority-medium">Medium</span>
+                                <i class="bi bi-three-dots-vertical" style="color: var(--gray); cursor: pointer;"></i>
+                            </div>
+                            <h6 class="task-title">Email Templates</h6>
+                            <p class="task-description">Create responsive email notification templates</p>
+                            <div class="task-meta">
+                                <div class="task-assignee">
+                                    <div class="task-avatar">SS</div>
+                                    <span class="task-assignee-name">Sarah Smith</span>
+                                </div>
+                                <div class="task-due">
+                                    <i class="bi bi-check-circle" style="color: #10b981;"></i>
+                                    <span>Completed</span>
+                                </div>
+                            </div>
+                            <div class="task-tags">
+                                <span class="task-tag">Design</span>
+                                <span class="task-tag">Email</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- List View (Hidden by default) -->
+                <div class="task-list-view" id="taskListView">
+                    <div class="task-list-item">
+                        <div class="task-list-header">
+                            <div class="task-list-info">
+                                <div class="d-flex align-items-center gap-2 mb-2">
+                                    <span class="task-priority priority-high">High</span>
+                                    <span class="status-pill" style="background: rgba(94,103,184,0.1); color: #5E67B8; border-color: rgba(94,103,184,0.2);">
+                                        <i class="bi bi-circle-fill" style="font-size: 6px;"></i> To Do
+                                    </span>
+                                </div>
+                                <h5 class="task-list-title">Implement User Authentication</h5>
+                                <p class="task-description">Set up secure authentication system with JWT tokens</p>
+                                <div class="task-list-meta">
+                                    <div class="task-list-meta-item">
+                                        <i class="bi bi-person"></i>
+                                        <span>John Doe</span>
+                                    </div>
+                                    <div class="task-list-meta-item">
+                                        <i class="bi bi-building"></i>
+                                        <span>Information Technology</span>
+                                    </div>
+                                    <div class="task-list-meta-item">
+                                        <i class="bi bi-calendar3"></i>
+                                        <span>Due: Apr 5, 2026</span>
+                                    </div>
+                                    <div class="task-list-meta-item">
+                                        <i class="bi bi-tag"></i>
+                                        <span>Backend, Security</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="task-list-actions">
+                                <button class="btn btn-sm btn-outline-primary btn-action">
+                                    <i class="bi bi-eye"></i>
+                                </button>
+                                <button class="btn btn-sm btn-outline-primary btn-action">
+                                    <i class="bi bi-pencil"></i>
+                                </button>
+                                <button class="btn btn-sm btn-outline-danger btn-action">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- More list items would go here -->
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+
+<!-- Add Task Modal -->
+<div class="modal fade" id="addTaskModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title fw-bold">
+                    <i class="bi bi-plus-circle me-2"></i>Add New Task
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form>
+                    <div class="row">
+                        <div class="col-md-8 mb-3">
+                            <label class="form-label fw-semibold">Task Title *</label>
+                            <input type="text" class="form-control" placeholder="Enter task title" required>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label fw-semibold">Priority *</label>
+                            <select class="form-select" required>
+                                <option value="">--Select--</option>
+                                <option>High</option>
+                                <option>Medium</option>
+                                <option>Low</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Description</label>
+                        <textarea class="form-control" rows="3" placeholder="Enter task description"></textarea>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-semibold">Assign To *</label>
+                            <select class="form-select" required>
+                                <option value="">--Select Employee--</option>
+                                <option>John Doe</option>
+                                <option>Sarah Smith</option>
+                                <option>Michael Chen</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-semibold">Department</label>
+                            <select class="form-select">
+                                <option value="">--Select Department--</option>
+                                <option>Information Technology</option>
+                                <option>Marketing</option>
+                                <option>HR</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-semibold">Due Date *</label>
+                            <input type="date" class="form-control" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-semibold">Status *</label>
+                            <select class="form-select" required>
+                                <option value="">--Select Status--</option>
+                                <option>To Do</option>
+                                <option>In Progress</option>
+                                <option>In Review</option>
+                                <option>Completed</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Tags (comma separated)</label>
+                        <input type="text" class="form-control" placeholder="e.g., backend, security, urgent">
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+                <button type="submit" class="btn btn-add">Add Task</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="../assets/js/dashboardAdmin.js"></script>
+
+<script>
+// View toggle
+const kanbanViewBtn = document.getElementById('kanbanViewBtn');
+const listTaskViewBtn = document.getElementById('listTaskViewBtn');
+const kanbanBoard = document.getElementById('kanbanBoard');
+const taskListView = document.getElementById('taskListView');
+
+kanbanViewBtn.addEventListener('click', () => {
+    kanbanViewBtn.classList.add('active');
+    listTaskViewBtn.classList.remove('active');
+    kanbanBoard.style.display = 'grid';
+    taskListView.style.display = 'none';
+});
+
+listTaskViewBtn.addEventListener('click', () => {
+    listTaskViewBtn.classList.add('active');
+    kanbanViewBtn.classList.remove('active');
+    kanbanBoard.style.display = 'none';
+    taskListView.style.display = 'block';
+});
+</script>
+
+</body>
+</html>
